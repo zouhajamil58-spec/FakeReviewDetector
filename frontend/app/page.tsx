@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface PredictionResult {
   verdict: "Fake" | "Real";
@@ -73,6 +73,16 @@ export default function Home() {
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
   const [warningMessage, setWarningMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Wake up the Render backend as soon as the site loads and keep it warm every 10 minutes
+  useEffect(() => {
+    const pingBackend = () => {
+      fetch(`${API_BASE_URL}/api/health`, { method: "GET", cache: "no-store" }).catch(() => {});
+    };
+    pingBackend();
+    const interval = setInterval(pingBackend, 10 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
