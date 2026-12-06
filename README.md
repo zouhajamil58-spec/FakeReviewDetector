@@ -2,6 +2,9 @@
 
 An interactive machine learning web application to detect computer-generated (Fake) vs. human-written (Real) product reviews. Built with a **Next.js (React + Tailwind CSS)** frontend and a **FastAPI (PyTorch + DistilBERT + EasyOCR)** backend.
 
+- **Frontend Repo / Netlify:** `frontend/` (configured via `netlify.toml`)
+- **Dedicated Backend Repo (Render / Docker):** https://github.com/zouhajamil58-spec/FakeReviewDetectorBackend
+
 ---
 
 ## Architecture & Stack
@@ -42,6 +45,7 @@ FakeReviewDetector/
 │   └── fake_review_detector.ipynb  # Training and evaluation notebook
 ├── .gitattributes
 ├── .gitignore
+├── Dockerfile                      # Docker image for backend hosting (Render / HF Spaces)
 ├── netlify.toml                    # Netlify build config for the Next.js frontend
 └── README.md                       # Setup & deployment documentation
 ```
@@ -69,14 +73,12 @@ npm run dev
 
 ---
 
-## Deploying to Netlify
+## Deploying to Netlify + Render
 
-The root `netlify.toml` is pre-configured to build and publish `frontend/` on Netlify:
-
-1. Connect this GitHub repository to **Netlify** (Netlify will automatically read `netlify.toml` with `base = "frontend"` and `command = "npm run build"`).
-2. Host the Python FastAPI backend (`backend/` + `model/`) on a Python-capable platform (e.g., Hugging Face Spaces, Render, or Railway).
+1. **Backend on Render:** Deploy https://github.com/zouhajamil58-spec/FakeReviewDetectorBackend as a **Docker** Web Service on Render.
+2. **Frontend on Netlify:** Connect this repository to **Netlify** (uses `netlify.toml` with `base = "frontend"` and `command = "npm run build"`).
 3. In Netlify **Site configuration -> Environment variables**, set:
    ```text
-   NEXT_PUBLIC_API_URL=https://your-backend-url.example.com
+   NEXT_PUBLIC_API_URL=https://your-render-service.onrender.com
    ```
-4. Trigger a deploy.
+4. Trigger a deploy on Netlify.

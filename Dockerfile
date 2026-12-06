@@ -9,14 +9,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir -r backend/requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r backend/requirements.txt
 
 COPY backend/ ./backend/
 COPY model/ ./model/
 
-# Hugging Face Spaces uses port 7860 by default; Render/Railway use $PORT
+# Render injects $PORT automatically; Hugging Face Spaces defaults to 7860
 ENV PORT=7860
 EXPOSE 7860
 
 CMD ["sh", "-c", "uvicorn backend.api:app --host 0.0.0.0 --port ${PORT:-7860}"]
-
