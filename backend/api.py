@@ -9,8 +9,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from PIL import Image
 
-from model_utils import predict_distilbert
-from ocr_utils import extract_text_from_image
+try:
+    from backend.model_utils import predict_distilbert
+    from backend.ocr_utils import extract_text_from_image
+except ImportError:
+    from model_utils import predict_distilbert
+    from ocr_utils import extract_text_from_image
 
 app = FastAPI(title="FakeReview Detector API", version="1.0.0")
 

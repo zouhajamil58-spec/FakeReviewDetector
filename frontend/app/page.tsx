@@ -151,8 +151,18 @@ export default function Home() {
       const data: PredictionResult = await res.json();
       setPrediction(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : `Failed to connect to model backend (${API_BASE_URL}).`;
-      setErrorMessage(msg);
+      const isRemoteSite =
+        typeof window !== "undefined" &&
+        window.location.hostname !== "localhost" &&
+        window.location.hostname !== "127.0.0.1";
+      if (isRemoteSite && API_BASE_URL.includes("127.0.0.1")) {
+        setErrorMessage(
+          "Backend API is not configured for this live site. Set NEXT_PUBLIC_API_URL in Netlify Environment Variables to your deployed FastAPI backend URL and redeploy."
+        );
+      } else {
+        const msg = err instanceof Error ? err.message : `Failed to connect to model backend (${API_BASE_URL}).`;
+        setErrorMessage(msg);
+      }
     } finally {
       setIsLoading(false);
     }
