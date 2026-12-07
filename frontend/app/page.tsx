@@ -62,12 +62,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 
 export default function Home() {
   const [reviewText, setReviewText] = useState("");
-  const [inputMode, setInputMode] = useState<"paste" | "upload">("paste");
   const [sampleTab, setSampleTab] = useState<"fake" | "real">("fake");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [isOcrLoading, setIsOcrLoading] = useState(false);
-  const [ocrError, setOcrError] = useState<string | null>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [prediction, setPrediction] = useState<PredictionResult | null>(null);
@@ -83,46 +78,6 @@ export default function Home() {
     const interval = setInterval(pingBackend, 10 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setSelectedFile(file);
-      setOcrError(null);
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        setImagePreview(ev.target?.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleExtractOcr = async () => {
-    if (!selectedFile) return;
-    setIsOcrLoading(true);
-    setOcrError(null);
-
-    try {
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-
-      const res = await fetch(`${API_BASE_URL}/api/ocr`, {
-        method: "POST",
-        body: formData,
-      });
-
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        setOcrError(data.error || "Failed to extract text from image.");
-      } else {
-        setReviewText(data.text);
-      }
-    } catch {
-      setOcrError(`Could not connect to OCR backend service (${API_BASE_URL}).`);
-    } finally {
-      setIsOcrLoading(false);
-    }
-  };
 
   const handleAnalyze = async () => {
     const trimmed = reviewText.trim();
@@ -375,32 +330,6 @@ export default function Home() {
                 <p className="text-sm text-[#475467] leading-relaxed mb-6">
                   Paste a product review below and let our model analyze it.
                 </p>
-
-                {/* Input Mode Pill Switcher */}
-                <div className="inline-flex p-1 bg-[#F1F5F9] rounded-xl mb-6 border border-[#E2E8F0]">
-                  <button
-                    type="button"
-                    onClick={() => setInputMode("paste")}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                      inputMode === "paste"
-                        ? "bg-white text-[#101828] shadow-sm"
-                        : "text-[#64748B] hover:text-[#101828]"
-                    }`}
-                  >
-                    Paste text
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInputMode("upload")}
-                    className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all ${
-                      inputMode === "upload"
-                        ? "bg-white text-[#101828] shadow-sm"
-                        : "text-[#64748B] hover:text-[#101828]"
-                    }`}
-                  >
-                    Upload screenshot (OCR)
-                  </button>
-                </div>
               </div>
 
               {/* Sample Review Buttons with Fake & Real Tabs */}
@@ -461,38 +390,6 @@ export default function Home() {
             {/* Right Column */}
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
-                {inputMode === "upload" && (
-                  <div className="mb-4 p-4 bg-[#F8F9FC] border border-[#E2E8F0] rounded-xl">
-                    <div className="flex flex-col sm:flex-row items-center gap-3 mb-3">
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/jpg"
-                        onChange={handleImageChange}
-                        className="text-xs text-[#64748B] file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#14264F] file:text-white hover:file:bg-[#0B1733] cursor-pointer"
-                      />
-                      {selectedFile && (
-                        <button
-                          type="button"
-                          onClick={handleExtractOcr}
-                          disabled={isOcrLoading}
-                          className="px-4 py-2 bg-white border border-[#D0D5DD] text-[#344054] text-xs font-semibold rounded-lg hover:bg-[#F1F5F9] transition-all disabled:opacity-50"
-                        >
-                          {isOcrLoading ? "Extracting..." : "Extract Text with EasyOCR"}
-                        </button>
-                      )}
-                    </div>
-
-                    {imagePreview && (
-                      <div className="mb-2 max-h-36 overflow-hidden rounded-lg border border-[#E2E8F0]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={imagePreview} alt="Review Preview" className="w-full h-auto object-cover" />
-                      </div>
-                    )}
-
-                    {ocrError && <div className="text-xs text-[#EF4444] font-medium">{ocrError}</div>}
-                  </div>
-                )}
-
                 {/* Textarea */}
                 <div className="mb-4">
                   <textarea
